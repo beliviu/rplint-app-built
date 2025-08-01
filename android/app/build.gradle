@@ -72,20 +72,31 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+project.ext.react = [
+    enableHermes: false,
+    codegenEnabled: false
+]
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.rplintapp"
+    namespace "com.hiru.rplintapp"
     defaultConfig {
-        applicationId "com.rplintapp"
+        applicationId "com.hiru.rplintapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
     }
     signingConfigs {
+        release {
+            storeFile file('rpl-release-key.hirudevshere')
+            storePassword 'rplint_cibione_20250529'
+            keyAlias 'rplint_hiru'
+            keyPassword 'rplint_cibione_20250529'
+        }
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
@@ -106,6 +117,8 @@ android {
         }
     }
 }
+
+apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
 
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
