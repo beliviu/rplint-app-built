@@ -54,15 +54,18 @@ const AttendanceTime = ({checkIn = '-', checkOut = '-', status = '-'}) => {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.dateText}>{formattedDate}</Text>
+        <View style={styles.dateContainer}>
+          <Icon name="calendar-today" size={20} color={colors.primary} />
+          <Text style={styles.dateText}>{formattedDate}</Text>
+        </View>
+        
         <View style={styles.timeContainer}>
-          <View style={styles.checkInContainer}>
+          <View style={styles.timeBox}>
             <View style={styles.labelContainer}>
               <Icon
                 name="clock-time-seven-outline"
-                size={24}
+                size={22}
                 color={colors.primary}
-                style={styles.icon}
               />
               <Text style={styles.label}>Check In</Text>
             </View>
@@ -70,13 +73,15 @@ const AttendanceTime = ({checkIn = '-', checkOut = '-', status = '-'}) => {
               {displayCheckIn}
             </Text>
           </View>
-          <View style={styles.checkOutContainer}>
+          
+          <View style={styles.divider} />
+          
+          <View style={styles.timeBox}>
             <View style={styles.labelContainer}>
               <Icon
                 name="clock-time-three-outline"
-                size={24}
+                size={22}
                 color={colors.primary}
-                style={styles.icon}
               />
               <Text style={styles.label}>Check Out</Text>
             </View>
@@ -95,57 +100,70 @@ export default AttendanceTime;
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    flexDirection: 'row',
-    marginTop: 20,
-    marginLeft: 20,
+    marginTop: 10,
+    marginLeft: 10,
+
   },
   card: {
     flex: 1,
     backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
+    paddingVertical: 5,
+    paddingHorizontal: 56,
+    marginLeft: 10,
+    borderRadius: 20,
     ...Platform.select({
       android: {
-        elevation: 3,
+        elevation: 10,
       },
       ios: {
         shadowColor: '#000',
-        shadowOffset: {width: 0, height: 4},
+        shadowOffset: {width: 0, height: 6},
         shadowOpacity: 0.15,
-        shadowRadius: 8,
+        shadowRadius: 10,
       },
     }),
   },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+    paddingBottom: 15,
+    borderBottomWidth: 1,
+    marginTop: 10,
+    borderBottomColor: '#f0f0f0',
+  },
   dateText: {
     fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    fontWeight: '600',
+    marginLeft: 15,
+    color: '#333',
   },
   timeContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 10,
+    justifyContent: 'center',
   },
-  checkInContainer: {
-    alignItems: 'flex-start',
-  },
-  checkOutContainer: {
-    alignItems: 'flex-end',
+  timeBox: {
+    flex: 1,
+    alignItems: 'center',
   },
   labelContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  icon: {
-    marginRight: 5,
+    marginBottom: 10,
   },
   label: {
     fontSize: 14,
-    color: colors.text,
+    color: '#666',
+    marginLeft: 10,
+    paddingRight: 3,
   },
   time: {
-    fontSize: 21,
+    fontSize: 22,
     fontWeight: 'bold',
-    marginTop: 5,
+  },
+  divider: {
+    width: 1,
+    backgroundColor: '#f0f0f0',
+    marginHorizontal: 35,
   },
 });

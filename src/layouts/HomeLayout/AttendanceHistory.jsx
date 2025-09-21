@@ -15,6 +15,7 @@ const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
 const AttendanceHistory = ({schedule = [], fiveStatus = []}) => {
   const [selectedTab, setSelectedTab] = useState('checkin');
+  const [selectedSubjectTab, setSelectedSubjectTab] = useState('umum');
   const [isAnimating, setIsAnimating] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateX = useRef(new Animated.Value(15)).current;
@@ -36,11 +37,10 @@ const AttendanceHistory = ({schedule = [], fiveStatus = []}) => {
         easing: Easing.linear,
         useNativeDriver: true,
       }),
-      console.log(fiveStatus),
     ]).start(() => {
-      setIsAnimating(false); // unlock pas animasi selesai
+      setIsAnimating(false);
     });
-  }, [selectedTab]);
+  }, [selectedTab, selectedSubjectTab]);
 
   const getStatusText = status => {
     switch (status) {
@@ -59,20 +59,20 @@ const AttendanceHistory = ({schedule = [], fiveStatus = []}) => {
     switch (status) {
       case 'sick':
       case 'permit':
-        return '#FFD700'; // kuning
+        return '#FFD700';
       case 'absent':
-        return '#f44336'; // merah
+        return '#f44336';
       case 'late':
         return 'orange';
       default:
-        return '#0D92F4'; // biru
+        return '#0D92F4';
     }
   };
 
   const handleTabPress = (tabName, scaleRef) => {
-    if (isAnimating || selectedTab === tabName) return; // skip kalo lagi animasi atau tab sama
+    if (isAnimating || selectedTab === tabName) return;
 
-    setIsAnimating(true); // lock klik
+    setIsAnimating(true);
     Animated.sequence([
       Animated.timing(scaleRef, {
         toValue: 0.97,
@@ -90,7 +90,19 @@ const AttendanceHistory = ({schedule = [], fiveStatus = []}) => {
       fadeAnim.setValue(0);
       translateX.setValue(15);
       setSelectedTab(tabName);
+      if (tabName === 'pelajaran') {
+        setSelectedSubjectTab('umum');
+      }
     });
+  };
+
+  const handleSubjectTabPress = (tabName) => {
+    if (isAnimating || selectedSubjectTab === tabName) return;
+    
+    setIsAnimating(true);
+    fadeAnim.setValue(0);
+    translateX.setValue(15);
+    setSelectedSubjectTab(tabName);
   };
 
   const renderCheckInOutTable = () => (
@@ -144,45 +156,87 @@ const AttendanceHistory = ({schedule = [], fiveStatus = []}) => {
     </View>
   );
 
-  const renderMataPelajaranTable = () => (
-    <View style={styles.tableContainer}>
-      <Text style={styles.tableTitle}>Mata Pelajaran</Text>
-      <View style={styles.table}>
-        <View style={styles.headerRow}>
-          <Text style={[styles.header, styles.firstColumn]}>
-            Mata Pelajaran
-          </Text>
-          <Text style={styles.header}>Guru</Text>
-          <Text style={[styles.header, styles.lastColumn]}>Waktu</Text>
-        </View>
-        {schedule && schedule.length > 0 ? (
-          schedule.map((item, index) => (
-            <View key={index} style={styles.row}>
-              <Text style={[styles.date, styles.firstColumn]}>
-                {item.subject}
-              </Text>
-              <Text style={styles.checkIn}>{item.teacher}</Text>
-              <Text style={[styles.checkOut, styles.lastColumn]}>
-                {item.time}
+  const renderMataPelajaranTable = () => {
+    const filteredSchedule = schedule.filter(item => 
+      selectedSubjectTab === 'umum' ? item.type === 'umum' : item.type === 'produktif'
+    );
+
+    return (
+      <View style={styles.tableContainer}>
+        <Text style={styles.tableTitle}>Mata Pelajaran</Text>
+        
+        {/* Tab untuk memisahkan umum dan produktif */}
+        <View style={styles.subjectTabContainer}>
+          <TouchableWithoutFeedback
+            onPress={() => handleSubjectTabPress('umum')}
+            disabled={isAnimating || selectedSubjectTab === 'umum'}>
+            <View style={[
+              styles.subjectTab,
+              selectedSubjectTab === 'umum' && styles.activeSubjectTab
+            ]}>
+              <Text style={[
+                styles.subjectTabText,
+                selectedSubjectTab === 'umum' && styles.activeSubjectTabText
+              ]}>
+                Umum
               </Text>
             </View>
-          ))
-        ) : (
-          <Text style={{padding: 10, color: 'gray', textAlign: 'center'}}>
-            Tidak ada mapel yang tersedia.
-          </Text>
-        )}
-      </View>
-
-      <TouchableWithoutFeedback onPress={() => navigation.navigate('Subjects')}>
-        <View style={styles.detailButton}>
-          <Text style={styles.detailButtonText}>
-            Lihat Detail Mata Pelajaran
-          </Text>
+          </TouchableWithoutFeedback>
+          
+          <TouchableWithoutFeedback
+            onPress={() => handleSubjectTabPress('produktif')}
+            disabled={isAnimating || selectedSubjectTab === 'produktif'}>
+            <View style={[
+              styles.subjectTab,
+              selectedSubjectTab === 'produktif' && styles.activeSubjectTab
+            ]}>
+              <Text style={[
+                styles.subjectTabText,
+                selectedSubjectTab === 'produktif' && styles.activeSubjectTabText
+              ]}>
+                Produktif
+              </Text>
+            </View>
+          </TouchableWithoutFeedback>
         </View>
-      </TouchableWithoutFeedback>
-    </View>
-  );
+        
+        <View style={styles.table}>
+          <View style={styles.headerRow}>
+            <Text style={[styles.header, styles.firstColumn]}>
+              Mata Pelajaran
+            </Text>
+            <Text style={styles.header}>Guru</Text>
+            <Text style={[styles.header, styles.lastColumn]}>Waktu</Text>
+          </View>
+          {filteredSchedule.length > 0 ? (
+            filteredSchedule.map((item, index) => (
+              <View key={index} style={styles.row}>
+                <Text style={[styles.date, styles.firstColumn]}>
+                  {item.subject}
+                </Text>
+                <Text style={styles.checkIn}>{item.teacher}</Text>
+                <Text style={[styles.checkOut, styles.lastColumn]}>
+                  {item.time}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <Text style={{padding: 10, color: 'gray', textAlign: 'center'}}>
+              Tidak ada mapel {selectedSubjectTab === 'umum' ? 'umum' : 'produktif'} yang tersedia.
+            </Text>
+          )}
+        </View>
+
+        <TouchableWithoutFeedback onPress={() => navigation.navigate('Subjects')}>
+          <View style={styles.detailButton}>
+            <Text style={styles.detailButtonText}>
+              Lihat Detail Mata Pelajaran
+            </Text>
+          </View>
+        </TouchableWithoutFeedback>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -271,6 +325,44 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     color: colors.primary,
+  },
+  // Style untuk tab mata pelajaran yang diperbaiki
+  subjectTabContainer: {
+    flexDirection: 'row',
+    marginBottom: 20,
+    borderRadius: 12,
+    backgroundColor: '#e8f4fd',
+    overflow: 'hidden',
+    marginHorizontal: 16,
+    padding: 4,
+  },
+  subjectTab: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    marginHorizontal: 2,
+  },
+  activeSubjectTab: {
+    backgroundColor: '#ffffff',
+    shadowColor: colors.primary,
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  subjectTabText: {
+    fontWeight: '600',
+    color: '#666',
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  activeSubjectTabText: {
+    color: colors.primary,
+    fontWeight: '700',
   },
   tableContainer: {
     width: SCREEN_WIDTH - 32,

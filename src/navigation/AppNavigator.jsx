@@ -49,9 +49,10 @@ const CustomTabButton = ({ children, onPress, isFocused, routeName }) => {
         backgroundColor: '#fff',
         borderRadius: 50,
         padding: 3,
-        marginHorizontal: '21',
+        marginHorizontal: 25, // Ditingkatkan dari 21 menjadi 25
         paddingHorizontal: 5,
         alignItems: 'center',
+        minWidth: 50, // Menambah lebar minimum
       }}>
         {children}
         <Animated.Text style={{
@@ -80,14 +81,14 @@ const MainTabNavigator = () => (
         borderTopColor: 'transparent',
         zIndex: 2,
         height: 80,
-        paddingHorizontal: 0,
+        paddingHorizontal: 10, // Dikurangi dari 0 menjadi 10
         alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-around', // Diubah dari space-between menjadi space-around
       },
       tabBarItemStyle: {
-        paddingHorizontal: 0,
+        paddingHorizontal: 15, // Ditambahkan
         flex: 1,
-        
+        justifyContent: 'center', // Ditambahkan
       },
       tabBarShowLabel: false,
       tabBarIcon: ({ color, size, focused }) => {

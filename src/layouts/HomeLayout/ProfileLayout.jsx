@@ -5,9 +5,11 @@ import {
   Text,
   Image,
   TouchableOpacity,
+  Platform,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const ProfileLayout = ({ refreshTrigger }) => {
   const navigation = useNavigation();
@@ -39,22 +41,27 @@ const ProfileLayout = ({ refreshTrigger }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.main}>
-        <View style={styles.profileContainer}>
-          <TouchableOpacity onPress={handleImagePress}>
-            <Image
-              source={
-                user?.profile_photo
-                  ? { uri: 'https://rplint.rplcibione.id/uploads/' + user.profile_photo }
-                  : require("../../../assets/person-dummy.jpg")
-              }
-              style={styles.profileImage}
-            />
-          </TouchableOpacity>
-          <View style={styles.profileInfo}>
-            <Text style={styles.name}>
-              {user?.name || "Nama tidak tersedia"}
-            </Text>
+      <View style={styles.profileCard}>
+        <TouchableOpacity onPress={handleImagePress} style={styles.imageContainer}>
+          <Image
+            source={
+              user?.profile_photo
+                ? { uri: 'https://rplint.rplcibione.id/uploads/' + user.profile_photo }
+                : require("../../../assets/person-dummy.jpg")
+            }
+            style={styles.profileImage}
+          />
+          <View style={styles.editButton}>
+            <Icon name="pencil" size={14} color="#fff" />
+          </View>
+        </TouchableOpacity>
+        
+        <View style={styles.profileInfo}>
+          <Text style={styles.name}>
+            {user?.name || "Nama tidak tersedia"}
+          </Text>
+          <View style={styles.classContainer}>
+            <Icon name="school" size={16} color="rgba(255, 255, 255, 0.8)" />
             <Text style={styles.class}>
               {user?.class_name || "Kelas tidak tersedia"}
             </Text>
@@ -67,43 +74,71 @@ const ProfileLayout = ({ refreshTrigger }) => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: "#0D92F4",
+    paddingHorizontal: 20,
+    paddingTop: 30,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    ...Platform.select({
+      android: {
+        elevation: 6,
+      },
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.2,
+        shadowRadius: 10,
+      },
+    }),
   },
-  main: {
-    flex: 1,
-  },
-  profileContainer: {
+  profileCard: {
     flexDirection: "row",
-    width: "100%",
     alignItems: "center",
-    paddingHorizontal: 30,
-    paddingVertical: 20,
-    borderRadius: 10,
-    shadowColor: "white",
-    maxHeight: 120,
-    marginTop: 30,
+    marginTop: 10,
+  },
+  imageContainer: {
+    position: 'relative',
   },
   profileImage: {
-    borderRadius: 50,
-    height: 75,
-    width: 75,
-    backgroundColor: "#f0f0f0",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  editButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#0D92F4', // Mengganti colors.primary dengan warna biru
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
   },
   profileInfo: {
     marginLeft: 20,
+    flex: 1,
   },
   name: {
-    fontWeight: "900",
-    fontSize: 19,
+    fontWeight: "bold",
+    fontSize: 20,
     color: "white",
-    maxWidth: 208,
-    flexWrap: "wrap",
+    marginBottom: 5,
+  },
+  classContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   class: {
-    fontWeight: "normal",
-    fontSize: 16,
-    color: "white",
+    fontWeight: "500",
+    fontSize: 14,
+    color: "rgba(255, 255, 255, 0.8)",
+    marginLeft: 5,
   },
 });
 
